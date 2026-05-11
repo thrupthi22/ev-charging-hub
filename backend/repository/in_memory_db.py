@@ -2,8 +2,15 @@ from models.schemas import User, Station, ChargingSession
 import uuid
 
 # --- In-Memory State ---
+
+# Stores User objects: {user_id: User}
 users_db = {
     "u1": User(id="u1", name="Alice", wallet_balance=50.0)
+}
+
+# Stores Passwords: {username_lowercase: password_string}
+credentials_db = {
+    "alice": "password123"
 }
 
 stations_db = {
@@ -15,13 +22,31 @@ stations_db = {
 sessions_db = {}
 
 # --- Repository Classes ---
+
 class UserRepository:
     def get_user(self, user_id: str):
         return users_db.get(user_id)
 
+    def get_user_by_name(self, username: str):
+        """Finds a user object by their username (case-insensitive)"""
+        for user in users_db.values():
+            if user.name.lower() == username.lower():
+                return user
+        return None
+
     def update_balance(self, user_id: str, amount: float):
         if user_id in users_db:
             users_db[user_id].wallet_balance += amount
+
+    def create_user(self, username: str, password: str) -> User:
+        """Creates a new user and stores their credentials"""
+        user_id = f"u{len(users_db) + 1}"
+        # New users start with a promotional $100 balance
+        new_user = User(id=user_id, name=username, wallet_balance=100.0)
+        
+        users_db[user_id] = new_user
+        credentials_db[username.lower()] = password
+        return new_user
 
 class StationRepository:
     def get_all_stations(self):
@@ -34,7 +59,12 @@ class StationRepository:
 class SessionRepository:
     def create_session(self, user_id: str, station_id: str) -> ChargingSession:
         session_id = str(uuid.uuid4())
-        session = ChargingSession(id=session_id, user_id=user_id, station_id=station_id, status="ACTIVE")
+        session = ChargingSession(
+            id=session_id, 
+            user_id=user_id, 
+            station_id=station_id, 
+            status="ACTIVE"
+        )
         sessions_db[session_id] = session
         return session
 

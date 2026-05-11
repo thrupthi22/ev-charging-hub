@@ -41,3 +41,15 @@ class CalculatorOutput(BaseModel):
     estimated_time_hours: float
     total_cost: float
     kwh_required: float
+
+    # Add this to the bottom of backend/models/schemas.py
+
+class AuthRequest(BaseModel):
+    username: str
+    password: str
+
+class AuthResponse(BaseModel):
+    user_id: str
+    username: str
+    wallet_balance: float
+    message: str
